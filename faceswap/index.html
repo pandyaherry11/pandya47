@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Local face replacement studio. Renders on your Mac, installable on Android and iPhone.">
+  <meta name="theme-color" content="#0a0a0d">
+  <link rel="apple-touch-icon" href="static/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FaceSwap">
+  <title>FaceSwap Studio — Local render console</title>
+  <link rel="stylesheet" href="static/style.css?v=9">
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect x="3.5" y="3.5" width="18" height="22" rx="5" stroke="currentColor" stroke-width="1.7"/>
+            <rect x="14.5" y="10.5" width="18" height="22" rx="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M20 20.5c1.2 1.3 2.4 1.9 3.5 1.9s2.3-.6 3.5-1.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="21.2" cy="17.3" r="1.1" fill="currentColor"/>
+            <circle cx="25.8" cy="17.3" r="1.1" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-type">FACESWAP<span>/</span>STUDIO</span>
+      </div>
+
+      <div class="top-meta">
+        <span class="live-dot"></span>
+        <span>Local only</span>
+        <span class="sep"></span>
+        <span id="videoMeta">74.4s · 1280×720 · 24fps</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-button" id="helpButton" type="button" aria-label="Show help" title="How this works">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.3" stroke="currentColor" stroke-width="1.5"/><path d="M7.9 7.7a2.2 2.2 0 1 1 3.4 1.9c-.8.5-1.3 1-1.3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1" fill="currentColor"/></svg>
+        </button>
+        <a class="text-link" href="https://haripandya7747-1.tail79c81a.ts.net:8443/api/config" target="_blank" rel="noreferrer">Config <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main class="layout">
+      <div class="workbench">
+        <section class="hero-block">
+          <div class="hero-copy">
+            <div class="eyebrow"><span>01</span> Replacement identity</div>
+            <h1>Choose the face.<br><em>Keep the performance.</em></h1>
+            <p class="lede">Pick a donor face below. The render keeps the original motion, lighting and audio, then rebuilds the chosen face with the new identity.</p>
+          </div>
+          <div class="hero-aside" aria-hidden="true">
+            <div class="frame-outline frame-a"></div>
+            <div class="frame-outline frame-b"></div>
+            <div class="scanline"></div>
+            <span class="hero-aside-label">FACE / 01</span>
+          </div>
+        </section>
+
+        <section class="panel source-panel" aria-labelledby="sourceTitle">
+          <div class="panel-head">
+            <div>
+              <h2 id="sourceTitle">Donor face</h2>
+              <p>Upload a donor video to show its face frames, or add a photo. Only the newest upload is kept — older donors are removed automatically. After a video upload, pick <strong>Changing donors ⟳</strong> to swap the donor face every 5 seconds.</p>
+            </div>
+            <span class="pill" id="sourceCount">loading</span>
+          </div>
+          <div class="source-upload">
+            <label class="upload-btn" title="Upload a face photo">
+              <input type="file" id="photoUpload" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.2" y="4.6" width="17.6" height="14.8" rx="3" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="1.7" stroke="currentColor" stroke-width="1.4"/><path d="m5.4 17 4.4-4.3 3 2.8 2.5-2.3 3.3 3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Photo
+            </label>
+            <label class="upload-btn" title="Upload a video and pick a face frame">
+              <input type="file" id="videoUpload" accept="video/mp4,video/quicktime,video/x-m4v,video/x-msvideo,video/x-matroska" hidden>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.2" y="5.2" width="13.2" height="13.6" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="m16.4 10.2 4.4-2.5v8.6l-4.4-2.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              Video
+            </label>
+            <button class="upload-btn upload-clear" id="clearDonors" type="button" title="Remove the uploaded donor faces" hidden>
+              Clear
+            </button>
+            <span class="upload-status" id="uploadStatus">Upload a donor video or photo to load face frames.</span>
+          </div>
+          <div class="source-grid" id="sourceGrid" role="listbox" aria-label="Choose a donor face"></div>
+        </section>
+
+        <section class="panel mode-panel" aria-labelledby="modeTitle">
+          <div class="panel-head">
+            <div>
+              <h2 id="modeTitle">Target coverage</h2>
+              <p>Decide which faces in the scene get replaced.</p>
+            </div>
+            <span class="pill">step 02</span>
+          </div>
+
+          <div class="mode-grid" id="modeGrid" role="radiogroup" aria-label="Replacement mode">
+            <button class="mode-card is-active" type="button" data-mode="hero" role="radio" aria-checked="true">
+              <span class="mode-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.3" r="3.7" stroke="currentColor" stroke-width="1.5"/><path d="M5.1 20c.7-3.4 3.4-5.3 6.9-5.3s6.2 1.9 6.9 5.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M18.5 4.5v3M17 6h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              </span>
+              <span class="mode-copy">
+                <strong>One hero <span class="tag">recommended</span></strong>
+                <small>Track one person through the full clip. Everyone else stays untouched.</small>
+              </span>
+              <span class="radio-mark" aria-hidden="true"></span>
+            </button>
+
+            <button class="mode-card" type="button" data-mode="selected" role="radio" aria-checked="false">
+              <span class="mode-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M4 9h16M9 5v14" stroke="currentColor" stroke-width="1.5"/><path d="m12.2 14.2 1.4 1.4 3-3.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="mode-copy">
+                <strong>Selected windows</strong>
+                <small>Mark exact 1-second windows and pick which numbered face to replace.</small>
+              </span>
+              <span class="radio-mark" aria-hidden="true"></span>
+            </button>
+
+            <button class="mode-card mode-card-warn" type="button" data-mode="all" role="radio" aria-checked="false">
+              <span class="mode-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="8.2" cy="8.4" r="3.1" stroke="currentColor" stroke-width="1.5"/><circle cx="16.2" cy="9.1" r="2.6" stroke="currentColor" stroke-width="1.5"/><path d="M2.7 19c.5-3 2.6-4.5 5.5-4.5s5 1.5 5.5 4.5M14.4 15.2c2.8-.1 4.9 1.2 5.7 3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </span>
+              <span class="mode-copy">
+                <strong>Every face <span class="tag tag-warn">no leftovers</span></strong>
+                <small>Replaces every detected face, so no original remains. Same donor on all people.</small>
+              </span>
+              <span class="radio-mark" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="hero-target-block" id="heroTargetBlock">
+            <div class="target-block-head">
+              <span>Tracked identity</span>
+              <div class="target-head-actions">
+                <small>Identity is locked from this seed frame</small>
+                <button class="quiet-button" id="removeIdentity" type="button" hidden>Remove</button>
+                <button class="quiet-button" id="addIdentity" type="button">+ Add identity</button>
+              </div>
+            </div>
+            <div class="hero-target-grid" id="heroTargetGrid" role="radiogroup" aria-label="Choose the person to track"></div>
+          </div>
+
+          <div class="mode-note" id="modeNote"></div>
+        </section>
+
+        <section class="panel char-panel" id="charPanel" aria-labelledby="charTitle">
+          <div class="panel-head">
+            <div>
+              <h2 id="charTitle">Full character replacement <span class="tag tag-warn">SCAIL-2</span></h2>
+              <p>Put a whole new person — face, body and clothes — into a clip. Upload one clear full-body photo. The scene, camera and acting stay the same; the character is rebuilt from your photo. Short clips render in one pass; longer videos render chunk-by-chunk (~8–10 min per 5 s) and join automatically.</p>
+            </div>
+            <span class="pill pill-accent">new</span>
+          </div>
+
+          <div class="char-layout">
+            <div class="char-source">
+              <div class="char-source-head">
+                <span class="mini-label">Character photo</span>
+                <label class="upload-btn" title="Upload a full-body character photo">
+                  <input type="file" id="charUpload" accept="image/jpeg,image/png,image/webp,image/bmp" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="7.4" r="3.6" stroke="currentColor" stroke-width="1.5"/><path d="M5.4 20c.7-3.4 3.3-5.2 6.6-5.2s5.9 1.8 6.6 5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  Upload photo
+                </label>
+              </div>
+              <div class="char-preview-wrap" id="charPreviewWrap" hidden>
+                <img id="charPreview" alt="Uploaded character preview">
+                <span class="char-preview-badge">Character</span>
+              </div>
+              <span class="upload-status" id="charUploadStatus">Upload a full-body photo (maroon shirt wala pose jaisa bhi chalega).</span>
+            </div>
+
+            <div class="char-target">
+              <span class="mini-label">Target clip</span>
+              <div class="char-target-row">
+                <select class="char-select" id="charTargetSelect" aria-label="Choose target clip"></select>
+                <label class="upload-btn" title="Upload a target video">
+                  <input type="file" id="charTargetUpload" accept="video/mp4,video/quicktime,video/x-m4v,video/x-msvideo,video/x-matroska" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.2" y="5.2" width="13.2" height="13.6" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="m16.4 10.2 4.4-2.5v8.6l-4.4-2.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                  Upload video
+                </label>
+              </div>
+              <span class="upload-status" id="charTargetStatus">Default: War entry clip. Tip: full-body shot jisme pants/legs dikhein.</span>
+            </div>
+          </div>
+
+          <div class="char-progress-row">
+            <div class="progress-block">
+              <div class="progress-top">
+                <span id="charProgressLabel">Ready to replace</span>
+                <span id="charProgressPercent">0%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="charProgressBar"></div></div>
+              <div class="progress-detail" id="charProgressDetail">Runs locally on the SCAIL-2 engine. Output gets a shareable public link.</div>
+            </div>
+            <button class="render-button" id="charRenderButton" type="button">
+              <span class="button-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="m9 6.5 8 5.5-8 5.5v-11Z" fill="currentColor"/><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.3"/></svg>
+              </span>
+              <span id="charRenderButtonText">Replace character</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+
+          <div class="video-result" id="charResult" hidden>
+            <video id="charOutputVideo" controls playsinline preload="metadata"></video>
+            <div class="result-actions">
+              <a class="solid-link" id="charDownload" download>Download mp4</a>
+              <a class="text-link" id="charPublicLink" target="_blank" rel="noreferrer">Public link ↗</a>
+            </div>
+            <div class="char-link-row">
+              <input class="char-link-input" id="charPublicUrl" readonly aria-label="Public share link">
+              <button class="quiet-button" id="charCopyLink" type="button">Copy link</button>
+            </div>
+            <p class="result-name" id="charOutputName"></p>
+          </div>
+        </section>
+
+        <section class="panel picker-panel" id="pickerPanel" aria-labelledby="pickerTitle" hidden>
+          <div class="panel-head picker-head">
+            <div>
+              <h2 id="pickerTitle">Pick target windows</h2>
+              <p>Each card is one second of the clip. Choose a numbered face; click it again to remove.</p>
+            </div>
+            <div class="picker-tools">
+              <span class="pill pill-accent" id="selectionCount">0 selected</span>
+              <button class="quiet-button" id="clearSelections" type="button">Clear all</button>
+            </div>
+          </div>
+
+          <div class="selection-strip" id="selectionList" aria-live="polite">
+            <span class="empty-selection">No windows selected yet.</span>
+          </div>
+
+          <div class="frame-grid" id="frameGrid"></div>
+        </section>
+
+      </div>
+
+      <aside class="rail">
+        <div class="panel render-panel">
+          <div class="render-head">
+            <span class="eyebrow eyebrow-tight"><span>03</span> Render</span>
+            <span class="status-pill" id="statusPill"><span class="status-dot"></span><span id="statusText">ready</span></span>
+          </div>
+
+          <div class="source-preview-wrap">
+            <img class="source-preview" id="sourcePreview" alt="Selected donor face preview">
+            <div class="preview-fallback" id="previewFallback">Select a donor face</div>
+            <div class="preview-shade"></div>
+            <div class="preview-meta">
+              <span>Source identity</span>
+              <strong id="sourcePreviewName">—</strong>
+            </div>
+          </div>
+
+          <div class="summary-list">
+            <div class="summary-row"><span>Mode</span><strong id="summaryMode">One hero</strong></div>
+            <div class="summary-row"><span>Person</span><strong id="summaryTarget">Not selected</strong></div>
+            <div class="summary-row"><span>Windows</span><strong id="summaryWindows">Full clip</strong></div>
+            <div class="summary-row"><span>Output</span><strong>H.264 + AAC</strong></div>
+          </div>
+
+          <div class="progress-block" id="progressBlock">
+            <div class="progress-top">
+              <span id="progressLabel">Ready to render</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+            <div class="progress-detail" id="progressDetail">Renders locally with CoreML. No upload.</div>
+          </div>
+
+          <button class="render-button" id="renderButton" type="button">
+            <span class="button-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="m9 6.5 8 5.5-8 5.5v-11Z" fill="currentColor"/><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.3"/></svg>
+            </span>
+            <span id="renderButtonText">Start render</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+
+          <div class="video-result" id="videoResult" hidden>
+            <video id="outputVideo" controls playsinline preload="metadata"></video>
+            <div class="result-actions">
+              <a class="solid-link" id="outputDownload" download>Download mp4</a>
+              <a class="text-link" id="outputOpen" target="_blank" rel="noreferrer">Open separate tab ↗</a>
+            </div>
+            <p class="result-name" id="outputName"></p>
+          </div>
+
+          <div class="preview-links" id="previewLinks" hidden>
+            <span class="mini-label">Reference renders</span>
+            <div class="preview-link-row" id="previewLinkRow"></div>
+          </div>
+        </div>
+
+        <div class="panel console-panel">
+          <button class="console-toggle" id="logToggle" type="button" aria-expanded="false">
+            <span><span class="console-dot"></span> Render console</span>
+            <span class="chevron" aria-hidden="true">⌄</span>
+          </button>
+          <pre class="console-log" id="logOutput" hidden>Waiting for a render…</pre>
+        </div>
+
+        <p class="rail-note">You are responsible for having consent to use every face and clip you process. This tool runs entirely on this Mac.</p>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>FACESWAP / STUDIO</span>
+      <span id="footerUrl">Secure · 127.0.0.1:8770</span>
+      <span>InsightFace + inswapper_128</span>
+    </footer>
+  </div>
+
+  <div class="help-overlay" id="helpOverlay" hidden>
+    <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <button class="help-close" id="helpClose" type="button" aria-label="Close help">×</button>
+      <span class="eyebrow"><span>?</span> How it works</span>
+      <h2 id="helpTitle">Three steps. One local render.</h2>
+      <ol class="help-steps">
+        <li><strong>Choose a donor.</strong> The selected donor frame becomes the identity used for every swapped face.</li>
+        <li><strong>Choose coverage.</strong> <em>One hero</em> tracks a single person. <em>Selected windows</em> swaps only the numbered faces you mark. <em>Every face</em> applies the donor to all detected faces.</li>
+        <li><strong>Render.</strong> The worker writes an H.264 MP4 with the original audio into <code>face_swap_app/outputs</code>. A full clip usually takes a few minutes.</li>
+      </ol>
+      <p class="help-foot"><strong>Phone install ·</strong> same Wi-Fi par yeh address kholo: <code id="helpLanUrl">https://127.0.0.1:8770</code>. Pehli baar security certificate setup: <a id="helpSetupUrl" href="#" target="_blank" rel="noopener">open setup</a>. Android Chrome → ⋮ → <em>Add to Home screen</em>. iPhone Safari → Share → <em>Add to Home Screen</em>.</p>
+      <p class="help-foot">The process is face-only: hair, clothing, body and background are untouched. Very small or heavily turned faces may be skipped by detection.</p>
+    </div>
+  </div>
+
+  <div class="help-overlay" id="identityOverlay" hidden>
+    <div class="help-card identity-card" role="dialog" aria-modal="true" aria-labelledby="identityTitle">
+      <button class="help-close" id="identityClose" type="button" aria-label="Close add identity">×</button>
+      <span class="eyebrow"><span>+</span> Tracked identity</span>
+      <h2 id="identityTitle">Add a new tracked person</h2>
+      <p class="identity-sub">Pick the exact second and numbered face. That face becomes the anchor; matching faces are followed through the clip.</p>
+      <div class="frame-grid identity-grid" id="identityGrid"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>window.FACESWAP_API_BASE = "https://haripandya7747-1.tail79c81a.ts.net:8443";</script>
+  <script src="static/app.js?v=9"></script>
+</body>
+</html>
