@@ -44,7 +44,7 @@
         <button class="icon-button" id="helpButton" type="button" aria-label="Show help" title="How this works">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.3" stroke="currentColor" stroke-width="1.5"/><path d="M7.9 7.7a2.2 2.2 0 1 1 3.4 1.9c-.8.5-1.3 1-1.3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1" fill="currentColor"/></svg>
         </button>
-        <a class="text-link" href="https://haripandya7747-1.tail79c81a.ts.net:8443/api/config" target="_blank" rel="noreferrer">Config <span aria-hidden="true">↗</span></a>
+        <a class="text-link" id="configLink" href="#" target="_blank" rel="noreferrer">Config <span aria-hidden="true">↗</span></a>
       </div>
     </header>
 
@@ -345,7 +345,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script>window.FACESWAP_API_BASE = "https://haripandya7747-1.tail79c81a.ts.net:8443";</script>
+  <script src="static/config.js"></script>
+  <script>document.getElementById("configLink").href = window.FACESWAP_API_BASE + "/api/config";</script>
   <script src="static/app.js?v=9"></script>
 </body>
 </html>
